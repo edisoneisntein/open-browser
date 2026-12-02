@@ -39,3 +39,25 @@ export type WorkspaceEvent = {
   text?: string;
   tool?: string;
 };
+
+export type ChatMessageDTO = {
+  id: string;
+  role: "user" | "assistant";
+  text: string;
+  timestamp: string | null;
+  streaming: boolean;
+};
+
+export type MessageListResponse = {
+  messages: ChatMessageDTO[];
+};
+
+export type McpServerStatus = {
+  name: string;
+  status: "connected" | "pending" | "disabled" | "failed" | "needs_auth";
+  error: string | null;
+};
+
+export type McpListResponse = {
+  servers: McpServerStatus[];
+};
