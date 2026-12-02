@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { AnimatedRobotCursor } from "@/components/animated-robot-cursor";
 import { Toaster } from "@/components/ui/toast";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import "./globals.css";
@@ -42,6 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Toaster>
           <TooltipProvider>{children}</TooltipProvider>
         </Toaster>
+        <AnimatedRobotCursor />
       </body>
     </html>
   );

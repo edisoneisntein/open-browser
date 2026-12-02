@@ -135,6 +135,30 @@ export function useOpenCode() {
     setRunning(false);
   }, []);
 
+  const closeSession = useCallback(
+    async (sessionID: string) => {
+      await localApi.deleteSession(sessionID);
+      setSessions((current) => current.filter((session) => session.id !== sessionID));
+
+      if (activeSessionRef.current === sessionID) {
+        activeSessionRef.current = null;
+        setActiveSessionID(null);
+        setMessages([]);
+        setRunning(false);
+      }
+
+      appendActivity({
+        id: `session-close-${crypto.randomUUID()}`,
+        title: "Sesión cerrada",
+        detail: sessionID,
+        timestamp: new Date().toISOString(),
+        status: "success",
+        tool: "session",
+      });
+    },
+    [appendActivity],
+  );
+
   const sendPrompt = useCallback(
     async (text: string) => {
       const prompt = text.trim();
@@ -287,6 +311,7 @@ export function useOpenCode() {
     selectSession,
     createSession,
     startNewSession,
+    closeSession,
     sendPrompt,
     interrupt,
     appendActivity,

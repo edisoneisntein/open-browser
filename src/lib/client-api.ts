@@ -36,6 +36,11 @@ export const localApi = {
       method: "POST",
       body: JSON.stringify(title ? { title } : {}),
     }),
+  deleteSession: (sessionID: string) =>
+    request<{ ok: boolean }>(
+      `/api/opencode/sessions/${encodeURIComponent(sessionID)}`,
+      { method: "DELETE" },
+    ),
   prompt: (sessionID: string, text: string) =>
     request<{ ok: boolean }>(
       `/api/opencode/sessions/${encodeURIComponent(sessionID)}/prompt`,

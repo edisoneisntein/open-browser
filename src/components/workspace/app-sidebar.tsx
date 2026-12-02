@@ -6,6 +6,7 @@ import {
   MessageSquarePlusIcon,
   PlusIcon,
   Settings2Icon,
+  XIcon,
 } from "lucide-react";
 import type { SessionSummary } from "@/lib/contracts";
 import { navigationItems } from "./data";
@@ -31,6 +32,7 @@ export function AppSidebar({
   sessions,
   activeSessionID,
   onSelectSession,
+  onCloseSession,
   onNewSession,
   onOpenSettings,
 }: {
@@ -39,6 +41,7 @@ export function AppSidebar({
   sessions: SessionSummary[];
   activeSessionID: string | null;
   onSelectSession: (id: string) => void;
+  onCloseSession: (id: string) => void;
   onNewSession: () => void;
   onOpenSettings: () => void;
 }) {
@@ -102,17 +105,31 @@ export function AppSidebar({
             </div>
           ) : (
             sessions.map((session) => (
-              <Button
-                key={session.id}
-                variant="ghost"
-                className={cn(
-                  "h-auto min-h-9 justify-start px-2.5 py-2 text-left font-normal",
-                  activeSessionID === session.id && "bg-secondary",
-                )}
-                onClick={() => onSelectSession(session.id)}
-              >
-                <span className="truncate text-xs">{session.title}</span>
-              </Button>
+              <div key={session.id} className="group/session flex items-center gap-1">
+                <Button
+                  variant="ghost"
+                  className={cn(
+                    "h-auto min-h-9 flex-1 justify-start px-2.5 py-2 text-left font-normal",
+                    activeSessionID === session.id && "bg-secondary",
+                  )}
+                  onClick={() => onSelectSession(session.id)}
+                >
+                  <span className="truncate text-xs">{session.title}</span>
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon-xs"
+                  className="shrink-0 opacity-0 transition-opacity focus-visible:opacity-100 group-hover/session:opacity-100"
+                  aria-label={`Cerrar sesión: ${session.title}`}
+                  title="Cerrar sesión"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onCloseSession(session.id);
+                  }}
+                >
+                  <XIcon />
+                </Button>
+              </div>
             ))
           )}
         </div>

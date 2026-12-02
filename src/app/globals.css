@@ -187,3 +187,182 @@
     }
   }
 }
+
+/* Custom animated cursor: visual only, native hit-testing stays unchanged. */
+html.has-animated-robot-cursor,
+html.has-animated-robot-cursor * {
+  cursor: none !important;
+}
+
+.animated-robot-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2147483647;
+  width: 40px;
+  height: 40px;
+  color: var(--primary);
+  pointer-events: none;
+  user-select: none;
+  transform: translate3d(-1000px, -1000px, 0) translate(-50%, -50%);
+  will-change: transform;
+  contain: layout paint style;
+}
+
+.animated-robot-cursor[hidden] {
+  display: none;
+}
+
+.animated-robot-cursor__svg {
+  display: block;
+  transform-origin: 50% 50%;
+  transition: transform 120ms ease;
+}
+
+html.has-animated-robot-cursor-pressed .animated-robot-cursor__svg {
+  transform: scale(0.9);
+}
+
+.animated-robot-cursor__triangle {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: animated-robot-cursor-pulse 2.4s ease-in-out infinite;
+}
+
+.animated-robot-cursor__antenna {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: animated-robot-cursor-antenna 1.8s ease-in-out infinite;
+}
+
+.animated-robot-cursor__eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: animated-robot-cursor-blink 3.2s ease-in-out infinite;
+}
+
+@keyframes animated-robot-cursor-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.035);
+  }
+}
+
+@keyframes animated-robot-cursor-antenna {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+
+  50% {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes animated-robot-cursor-blink {
+  0%,
+  42%,
+  58%,
+  100% {
+    transform: scaleY(1);
+  }
+
+  50% {
+    transform: scaleY(0.18);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animated-robot-cursor__triangle,
+  .animated-robot-cursor__antenna,
+  .animated-robot-cursor__eyes,
+  .animated-robot-cursor__svg {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* Animated robot cursor: state animations and click ripple. */
+.animated-robot-cursor {
+  contain: layout style;
+}
+
+.animated-robot-cursor__svg {
+  transform-origin: 50% 50%;
+  transition: transform 160ms ease, filter 160ms ease;
+}
+
+.animated-robot-cursor[data-state="hover"] .animated-robot-cursor__svg {
+  transform: scale(1.12);
+}
+
+.animated-robot-cursor[data-state="pressed"] .animated-robot-cursor__svg {
+  transform: scale(0.88);
+}
+
+.animated-robot-cursor[data-state="dragging"] .animated-robot-cursor__svg {
+  transform: rotate(-8deg) scale(1.05);
+}
+
+.animated-robot-cursor[data-state="loading"] .animated-robot-cursor__antenna {
+  animation: animated-robot-cursor-spin 0.9s linear infinite;
+}
+
+.animated-robot-cursor[data-state="success"] .animated-robot-cursor__svg {
+  filter: drop-shadow(0 0 8px oklch(0.72 0.19 145 / 0.75));
+}
+
+.animated-robot-cursor[data-state="error"] .animated-robot-cursor__svg {
+  filter: drop-shadow(0 0 8px oklch(0.72 0.19 22 / 0.75));
+}
+
+.animated-robot-cursor__ripple {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  border: 2px solid currentColor;
+  border-radius: 9999px;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.4);
+  opacity: 0.65;
+  animation: animated-robot-cursor-ripple 0.45s ease-out forwards;
+}
+
+@keyframes animated-robot-cursor-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes animated-robot-cursor-ripple {
+  to {
+    transform: translate(-50%, -50%) scale(3);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animated-robot-cursor__ripple,
+  .animated-robot-cursor[data-state="loading"] .animated-robot-cursor__antenna {
+    animation: none;
+  }
+
+  .animated-robot-cursor__svg {
+    transition: none;
+  }
+}
+
+[data-motion="reduced"] .animated-robot-cursor__ripple,
+[data-motion="reduced"] .animated-robot-cursor[data-state="loading"] .animated-robot-cursor__antenna {
+  animation: none;
+}
+
+[data-motion="reduced"] .animated-robot-cursor__svg {
+  transition: none;
+}

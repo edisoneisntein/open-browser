@@ -137,6 +137,28 @@ export function Workspace() {
     }
   }
 
+  async function closeSession(sessionID: string) {
+    const session = opencode.sessions.find((item) => item.id === sessionID);
+    const title = session?.title ?? sessionID;
+    if (!window.confirm(`¿Cerrar sesión “${title}”? Esta acción no se puede deshacer.`)) return;
+
+    try {
+      await opencode.closeSession(sessionID);
+      setActiveView("chat");
+      toast.add({
+        type: "success",
+        title: "Sesión cerrada",
+        description: title,
+      });
+    } catch (error) {
+      toast.add({
+        type: "error",
+        title: "No se pudo cerrar la sesión",
+        description: error instanceof Error ? error.message : "Inténtalo de nuevo.",
+      });
+    }
+  }
+
   function renderView() {
     if (activeView === "workflows") return <WorkflowsPanel onRun={useWorkflow} />;
     if (activeView === "files") return <FilesPanel directory={opencode.status.directory} />;
@@ -197,6 +219,7 @@ export function Workspace() {
               sessions={opencode.sessions}
               activeSessionID={opencode.activeSessionID}
               onSelectSession={(id) => void selectSession(id)}
+              onCloseSession={(id) => void closeSession(id)}
               onNewSession={() => {
                 opencode.startNewSession();
                 setActiveView("chat");
