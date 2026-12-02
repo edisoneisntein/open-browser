@@ -3,12 +3,14 @@
 import { useEffect, useState } from "react";
 import { GitBranchIcon, RadioIcon } from "lucide-react";
 import { useOpenCode } from "@/hooks/use-opencode";
-import type { WorkspacePreferences, WorkspaceView } from "./types";
+import type { WorkspacePreferences, WorkspaceProfileId, WorkspaceView } from "./types";
 import { navigationItems } from "./data";
+import { getWorkspaceProfile, isWorkspaceProfileId } from "./profiles";
 import { AppSidebar } from "./app-sidebar";
 import { WorkspaceHeader } from "./workspace-header";
 import { ChatPanel } from "./chat-panel";
 import { BrowserPanel } from "./browser-panel";
+import { StoryboardPanel } from "./storyboard-panel";
 import { ActivityInspector } from "./activity-inspector";
 import { CommandMenu } from "./command-menu";
 import { SettingsDialog } from "./settings-dialog";
@@ -35,6 +37,7 @@ import { toast } from "@/components/ui/toast";
 import { cn } from "cn";
 
 const PREFERENCES_KEY = "open-browser.preferences.v1";
+const PROFILE_KEY = "open-browser.profile.v1";
 const defaultPreferences: WorkspacePreferences = {
   theme: "dark",
   density: "compact",
@@ -48,6 +51,8 @@ export function Workspace() {
   const opencode = useOpenCode();
   const { startNewSession } = opencode;
   const [activeView, setActiveView] = useState<WorkspaceView>("chat");
+  const [activeProfileId, setActiveProfileId] = useState<WorkspaceProfileId>("general");
+  const activeProfile = getWorkspaceProfile(activeProfileId);
   const [browserVisible, setBrowserVisible] = useState(true);
   const [browserSheetOpen, setBrowserSheetOpen] = useState(false);
   const [commandsOpen, setCommandsOpen] = useState(false);
@@ -82,6 +87,18 @@ export function Workspace() {
     root.dataset.targets = preferences.largeTargets ? "large" : "default";
     root.dataset.motion = preferences.reduceMotion ? "reduced" : "full";
   }, [preferences, preferencesLoaded]);
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      const stored = window.localStorage.getItem(PROFILE_KEY);
+      if (stored && isWorkspaceProfileId(stored)) setActiveProfileId(stored);
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
+
+  useEffect(() => {
+    window.localStorage.setItem(PROFILE_KEY, activeProfileId);
+  }, [activeProfileId]);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -121,6 +138,19 @@ export function Workspace() {
 
   function useWorkflow(prompt: string) {
     setDraftSeed({ id: Date.now(), text: prompt });
+    setActiveView("chat");
+  }
+
+  function selectProfile(profileID: WorkspaceProfileId) {
+    setActiveProfileId(profileID);
+    setActiveView("chat");
+  }
+
+  function handoffProfile(text: string) {
+    const target = activeProfile.handoff?.target;
+    if (!target) return;
+    setActiveProfileId(target);
+    setDraftSeed({ id: Date.now(), text });
     setActiveView("chat");
   }
 
@@ -178,11 +208,13 @@ export function Workspace() {
         key={draftSeed?.id ?? opencode.activeSessionID ?? "new-session"}
         messages={opencode.messages}
         running={opencode.running}
-        onSend={opencode.sendPrompt}
+        onSend={(text) => opencode.sendPrompt(text, activeProfile)}
         onInterrupt={opencode.interrupt}
         readResponses={preferences.readResponses}
         speechRate={preferences.speechRate}
         draftSeed={draftSeed}
+        profile={activeProfile}
+        onHandoff={handoffProfile}
       />
     );
   }
@@ -190,6 +222,8 @@ export function Workspace() {
   const header = (
     <WorkspaceHeader
       activeView={activeView}
+      activeProfile={activeProfile}
+      onProfileChange={selectProfile}
       status={opencode.status}
       checking={opencode.checking}
       onRetry={() => void opencode.refreshStatus()}
@@ -242,7 +276,11 @@ export function Workspace() {
                       <ResizablePanel defaultSize="36%" minSize="24%" maxSize="48%">
                         <ResizablePanelGroup orientation="vertical">
                           <ResizablePanel defaultSize="68%" minSize="35%">
-                            <BrowserPanel playwright={opencode.mcpServers.find((server) => server.name === "playwright")} />
+                            {activeProfile.layout === "storyboard" ? (
+                              <StoryboardPanel messages={opencode.messages} />
+                            ) : (
+                              <BrowserPanel playwright={opencode.mcpServers.find((server) => server.name === "playwright")} />
+                            )}
                           </ResizablePanel>
                           <ResizableHandle withHandle aria-label="Cambiar altura del inspector" />
                           <ResizablePanel defaultSize="32%" minSize="20%" maxSize="50%">
@@ -322,7 +360,11 @@ export function Workspace() {
             <SheetDescription>Vista y configuración de Chromium</SheetDescription>
           </SheetHeader>
           <div className="min-h-0 flex-1 overflow-hidden pt-10">
-            <BrowserPanel playwright={opencode.mcpServers.find((server) => server.name === "playwright")} />
+            {activeProfile.layout === "storyboard" ? (
+              <StoryboardPanel messages={opencode.messages} />
+            ) : (
+              <BrowserPanel playwright={opencode.mcpServers.find((server) => server.name === "playwright")} />
+            )}
           </div>
           <div className="h-[38%] shrink-0 overflow-hidden border-t">
             <ActivityInspector activity={opencode.activity} />

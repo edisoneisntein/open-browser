@@ -23,8 +23,21 @@ export type CreateSessionResponse = {
   session: SessionSummary;
 };
 
+export type PromptProfile = {
+  id: string;
+  label: string;
+  instructions: string;
+  skills?: string[];
+  model?: {
+    id: string;
+    providerID: string;
+    variant?: string;
+  };
+};
+
 export type PromptInput = {
   text: string;
+  profile?: PromptProfile;
 };
 
 export type ApiError = {

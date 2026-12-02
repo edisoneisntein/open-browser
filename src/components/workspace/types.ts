@@ -1,4 +1,20 @@
 import type { LucideIcon } from "lucide-react";
+import type { PromptProfile } from "@/lib/contracts";
+
+export type WorkspaceProfileId = "general" | "frontend" | "cinema";
+export type WorkspaceProfileLayout = "browser" | "storyboard";
+
+export type WorkspaceProfile = PromptProfile & {
+  id: WorkspaceProfileId;
+  description: string;
+  tools: string[];
+  layout: WorkspaceProfileLayout;
+  icon: LucideIcon;
+  handoff?: {
+    target: WorkspaceProfileId;
+    label: string;
+  };
+};
 
 export type WorkspaceView =
   | "chat"

@@ -4,6 +4,7 @@ import type {
   MessageListResponse,
   McpListResponse,
   OpenCodeStatus,
+  PromptProfile,
   SessionListResponse,
   SessionSummary,
 } from "./contracts";
@@ -41,10 +42,10 @@ export const localApi = {
       `/api/opencode/sessions/${encodeURIComponent(sessionID)}`,
       { method: "DELETE" },
     ),
-  prompt: (sessionID: string, text: string) =>
+  prompt: (sessionID: string, text: string, profile?: PromptProfile) =>
     request<{ ok: boolean }>(
       `/api/opencode/sessions/${encodeURIComponent(sessionID)}/prompt`,
-      { method: "POST", body: JSON.stringify({ text }) },
+      { method: "POST", body: JSON.stringify(profile ? { text, profile } : { text }) },
     ),
   interrupt: (sessionID: string) =>
     request<{ ok: boolean }>(

@@ -16,6 +16,7 @@ import {
   WrenchIcon,
 } from "lucide-react";
 import type { ChatMessageDTO } from "@/lib/contracts";
+import type { WorkspaceProfile } from "./types";
 import { useSpeech } from "@/hooks/use-speech";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -85,6 +86,8 @@ export function ChatPanel({
   readResponses,
   speechRate,
   draftSeed,
+  profile,
+  onHandoff,
 }: {
   messages: ChatMessageDTO[];
   running: boolean;
@@ -93,6 +96,8 @@ export function ChatPanel({
   readResponses: boolean;
   speechRate: number;
   draftSeed?: { id: number; text: string };
+  profile?: WorkspaceProfile;
+  onHandoff?: (text: string) => void;
 }) {
   const [draft, setDraft] = useState(() => draftSeed?.text ?? "");
   const [copiedID, setCopiedID] = useState<string | null>(null);
@@ -152,13 +157,27 @@ export function ChatPanel({
       <div className="flex h-11 shrink-0 items-center gap-2 border-b px-4">
         <div className="flex items-center gap-2">
           <h1 className="whitespace-nowrap text-sm font-medium">Nueva conversación</h1>
-          <Badge variant="secondary">Build</Badge>
+          <Badge variant="secondary">{profile?.label ?? "Build"}</Badge>
         </div>
         <div className="ml-auto hidden items-center gap-2 text-xs text-muted-foreground md:flex">
-          <span>Modelo predeterminado</span>
+          <span>{profile?.model ? `${profile.model.providerID}/${profile.model.id}` : "Modelo predeterminado"}</span>
           <span aria-hidden="true">·</span>
           <span>Permisos supervisados</span>
         </div>
+        {profile?.handoff && onHandoff ? (
+          <Button
+            variant="outline"
+            size="sm"
+            className="ml-2"
+            disabled={!messages.some((message) => message.role === "assistant" && message.text.trim())}
+            onClick={() => {
+              const last = [...messages].reverse().find((message) => message.role === "assistant" && message.text.trim());
+              if (last) onHandoff(last.text);
+            }}
+          >
+            {profile.handoff.label}
+          </Button>
+        ) : null}
       </div>
 
       <div className="min-h-0 flex-1">

@@ -10,14 +10,17 @@ import {
   Settings2Icon,
 } from "lucide-react";
 import type { OpenCodeStatus } from "@/lib/contracts";
-import type { WorkspaceView } from "./types";
+import type { WorkspaceProfile, WorkspaceProfileId, WorkspaceView } from "./types";
 import { navigationItems } from "./data";
+import { ProfileSelector } from "./profile-selector";
 import { ServiceStatus } from "./service-status";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 
 export function WorkspaceHeader({
   activeView,
+  activeProfile,
+  onProfileChange,
   status,
   checking,
   onRetry,
@@ -28,6 +31,8 @@ export function WorkspaceHeader({
   onToggleBrowser,
 }: {
   activeView: WorkspaceView;
+  activeProfile: WorkspaceProfile;
+  onProfileChange: (id: WorkspaceProfileId) => void;
   status: OpenCodeStatus;
   checking: boolean;
   onRetry: () => void;
@@ -58,6 +63,7 @@ export function WorkspaceHeader({
           <CommandIcon className="size-3" />K
         </span>
       </Button>
+      <ProfileSelector activeProfile={activeProfile} onChange={onProfileChange} />
       <div className="ml-auto flex items-center gap-1">
         <div className="hidden md:block">
           <ServiceStatus status={status} checking={checking} onRetry={onRetry} compact />

@@ -6,6 +6,7 @@ import type {
   ChatMessageDTO,
   McpServerStatus,
   OpenCodeStatus,
+  PromptProfile,
   SessionSummary,
   WorkspaceEvent,
 } from "@/lib/contracts";
@@ -160,7 +161,7 @@ export function useOpenCode() {
   );
 
   const sendPrompt = useCallback(
-    async (text: string) => {
+    async (text: string, profile?: PromptProfile) => {
       const prompt = text.trim();
       if (!prompt) throw new Error("Escribe o dicta una instrucción primero.");
 
@@ -183,10 +184,10 @@ export function useOpenCode() {
       setRunning(true);
 
       try {
-        await localApi.prompt(sessionID, prompt);
+        await localApi.prompt(sessionID, prompt, profile);
         appendActivity({
           id: `prompt-${crypto.randomUUID()}`,
-          title: "Instrucción enviada a OpenCode",
+          title: profile ? `Instrucción enviada · ${profile.label}` : "Instrucción enviada a OpenCode",
           detail: prompt.slice(0, 120),
           timestamp: new Date().toISOString(),
           status: "running",
